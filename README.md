@@ -22,10 +22,11 @@ Recommended if you already have the runtime installed and updated, or if you wan
 Both versions require Microsoft's WebView2 to render license text from mods, but most Windows 10 and all Windows 11 computers have it built-in.
 Both installers will download WebView2 if not detected otherwise.
 
-## TODO
+## TODO for v1
 
+- Support mod ordering (#1)
 - ~~Support mods that serve multiple archives which can both be installed (ref. [rabbit graves](https://gamebanana.com/mods/734072))~~ (added in v1.0.0-preview.2!)
-- Maybe support performance config mods which override gameinfo.gi
+- ~~Maybe support performance config mods which override gameinfo.gi~~ (canned due to it being generally out of scope and being complicated to properly parse w/ game updates)
 
 ## Find Mods
 
