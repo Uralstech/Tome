@@ -28,12 +28,6 @@ public sealed class TomeManifest
     [JsonPropertyName("defaultFilters")]
     public Visibility DefaultFilters { get; set; } = Visibility.Show;
 
-    [JsonPropertyName("mods"), Obsolete]
-    public Dictionary<int, Legacy.InstalledMod> Mods { get; set; } = [];
-
-    [JsonPropertyName("installedConflictableMods"), Obsolete]
-    public Dictionary<int, List<int>> InstalledConflictableMods { get; set; } = [];
-
     /// <summary>All installed mods, keyed by an ID (can be the Gamebanana submission ID or a random value for a local mod).</summary>
     [JsonPropertyName("modsV2")]
     public Dictionary<UInt128, InstalledMod2> Mods2 { get; set; } = [];
@@ -42,51 +36,7 @@ public sealed class TomeManifest
     [JsonPropertyName("installedConflictableModsV2")]
     public Dictionary<int, List<UInt128>> InstalledConflictableMods2 { get; set; } = [];
 
-    internal void Migrate(int lastUpdatedBy)
-    {
-        if (lastUpdatedBy != 0)
-            return;
-
-#pragma warning disable CS0612 // Type or member is obsolete
-
-        InstalledConflictableMods2 = new(InstalledConflictableMods
-            .Select(static kvp => new KeyValuePair<int, List<UInt128>>(kvp.Key, kvp.Value.ConvertAll(i => (UInt128)i))));
-
-        Mods2 = new(Mods.Select(static kvp =>
-        {
-            Legacy.InstalledMod old = kvp.Value;
-            Legacy.GamebananaMetadata? submission = old.GamebananaMetadata;
-
-            return new KeyValuePair<UInt128, InstalledMod2>((UInt128)kvp.Key, new InstalledMod2
-            {
-                Name = old.ListingMetadata?.Name ?? "[no name provided]",
-                Author = old.ListingMetadata?.Author,
-                GamebananaSubmission = submission is not null
-                    ? new GamebananaSubmission
-                    {
-                        Id = submission.SubmissionId,
-                        Type = submission.SubmissionType,
-                        CategoryType = submission.SubmissionCategoryType,
-                        CategoryBranch = submission.SubmissionCategoryTree,
-                    } : null,
-                Files = [new InstalledModFile
-                {
-                    RelativePath = old.RelativePath,
-                    Md5Checksum = old.OriginalFileMd5Checksum,
-                    GamebananaFile = submission is not null
-                        ? new GamebananaFile
-                        {
-                            Id = submission.FileId,
-                            Name = submission.FileName,
-                            UploadDate = submission.FileUploadDate,
-                            ArchiveMd5Checksum = submission.FileMd5Checksum
-                        } : null,
-                }]
-            });
-        }));
-
-#pragma warning restore CS0612 // Type or member is obsolete
-    }
+    internal bool Migrate(int lastUpdatedBy) => false;
 }
 
 /// <summary>Entry for an installed mod.</summary>

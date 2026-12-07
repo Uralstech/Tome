@@ -68,7 +68,14 @@ public sealed partial class MainWindow : Window
 
         if (manifestMeta is { LastUpdatedBy: < VersionInfo.BuildId })
         {
-            _manifest.Migrate(manifestMeta.LastUpdatedBy);
+            if (!_manifest.Migrate(manifestMeta.LastUpdatedBy))
+            {
+                MessageBox.Show(this, "This version of Tome cannot migrate the existing manifest, please downgrade to a previous version. " +
+                                      "You can upgrade to a newer version after migration is successfully completed.",
+                                      "Unsupported manifest version", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
             _files.SaveManifest(_manifest);
         }
 
