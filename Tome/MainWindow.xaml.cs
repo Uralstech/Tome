@@ -15,6 +15,7 @@
 using GamebananaAPI.Data.Submission;
 using Microsoft.Win32;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Windows;
@@ -274,6 +275,16 @@ public sealed partial class MainWindow : Window
         _files.SaveManifest(_manifest);
 
         PatchInstall();
+    }
+
+    private void ViewGamePath_Click(object sender, RoutedEventArgs e)
+    {
+        using Process? _ = Process.Start(new ProcessStartInfo
+        {
+            FileName = "explorer.exe",
+            Arguments = $"\"{_manifest.GamePath}\"",
+            UseShellExecute = true
+        });
     }
 
     private void FilterChange_Click(object? sender, RoutedEventArgs? e)

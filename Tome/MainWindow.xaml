@@ -45,6 +45,7 @@ limitations under the License.
 
                     <MenuItem Header="_File">
                         <MenuItem Header="Update Game Path" Click="UpdateGamePath_Click"/>
+                        <MenuItem Header="View Game Path" Click="ViewGamePath_Click"/>
                         <MenuItem Header="Launch Deadlock" Click="LaunchDeadlock_Click"/>
                         <Separator/>
                         <MenuItem Header="Add Local Mod" Click="AddLocalMod_Click"/>
