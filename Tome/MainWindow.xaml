@@ -28,7 +28,7 @@ limitations under the License.
         BorderBrush="Gray"
         MinHeight="480" MinWidth="640"
         Height="480" Width="640" 
-        Title="Tome Mod Manager" Background="Beige" Icon="/Icon.ico">
+        Title="Tome Mod Manager" Background="Beige" Icon="/Icon_Winter.ico">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="25"
                       ResizeBorderThickness="4"
@@ -92,10 +92,11 @@ limitations under the License.
             <DataGrid x:Name="ModsGrid" Grid.Row="2"
                       Style="{StaticResource DataGridStyle}"
                       ColumnHeaderStyle="{StaticResource DataGridColumnHeaderStyle}"
-                      IsReadOnly="True">
+                      IsReadOnly="True"
+                      CanUserSortColumns="False">
 
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Likes" Width="40" IsReadOnly="True">
+                    <DataGridTextColumn Header="Likes" Width="35" IsReadOnly="True">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Text" Value="{Binding Likes}"/>
@@ -108,7 +109,7 @@ limitations under the License.
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Header="Author" Binding="{Binding Author, TargetNullValue='unknown'}" Width="85" IsReadOnly="True" ElementStyle="{StaticResource EllipsisTextBlockStyle}"/>
+                    <DataGridTextColumn Header="Author" Binding="{Binding Author, TargetNullValue='unknown'}" Width="80" IsReadOnly="True" ElementStyle="{StaticResource EllipsisTextBlockStyle}"/>
                     <DataGridTextColumn Header="Name" Binding="{Binding Name, TargetNullValue='[no name provided]'}" Width="*" IsReadOnly="True">
                         <DataGridTextColumn.ElementStyle>
                             <Style BasedOn="{StaticResource EllipsisTextBlockStyle}"
@@ -126,7 +127,7 @@ limitations under the License.
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
-                    <DataGridTemplateColumn Header="Installed" Width="55">
+                    <DataGridTemplateColumn Header="Installed" Width="53">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <CheckBox IsChecked="{Binding Install}" Tag="{Binding}"
@@ -134,11 +135,21 @@ limitations under the License.
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="Update" Width="55">
+                    <DataGridTemplateColumn Header="Update" Width="53">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <CheckBox IsChecked="{Binding Update}" IsEnabled="{Binding CanUpdate}" Tag="{Binding}"
                                           Click="UpdateToggle_Click" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="Order" Width="40">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="ʌ" Width="17" IsEnabled="{Binding Install}" Tag="{Binding}" Margin="1,0,1,0"/>
+                                    <Button Content="v" Width="17" IsEnabled="{Binding Install}" Tag="{Binding}"/>
+                                </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>

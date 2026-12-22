@@ -61,7 +61,7 @@ jobs:
         options: |
           /DAppVersion=${{ steps.metadata_init.outputs.version }}
           /DAppBinariesPath=${{ github.workspace }}\publish-slim
-          /DAppIconPath=${{ github.workspace }}\Tome\Icon.ico
+          /DAppIconPath=${{ github.workspace }}\Tome\Icon_Winter.ico
           /DInstallerOutputFolder=${{ github.workspace }}\installer-slim
           /DInstallerBaseFileName=Tome-Setup-Slim-x64
           /DBinaryType=slim
@@ -88,7 +88,7 @@ jobs:
         options: |
           /DAppVersion=${{ steps.metadata_init.outputs.version }}
           /DAppBinariesPath=${{ github.workspace }}\publish-full
-          /DAppIconPath=${{ github.workspace }}\Tome\Icon.ico
+          /DAppIconPath=${{ github.workspace }}\Tome\Icon_Winter.ico
           /DInstallerOutputFolder=${{ github.workspace }}\installer-full
           /DInstallerBaseFileName=Tome-Setup-Full-x64
           /DBinaryType=full

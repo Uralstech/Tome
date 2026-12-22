@@ -30,10 +30,10 @@ namespace Tome;
 
 public partial class Downloads : Window
 {
-    [GeneratedRegex(@"\Apak\d\d_dir\.vpk\z", RegexOptions.CultureInvariant | RegexOptions.Compiled)]
-    private static partial Regex VpkMatchRegexGen();
-
-    private static readonly Regex s_vpkMatchRegex = VpkMatchRegexGen();
+    // [GeneratedRegex(@"\Apak\d\d_dir\.vpk\z", RegexOptions.CultureInvariant | RegexOptions.Compiled)]
+    // private static partial Regex VpkMatchRegexGen();
+    // 
+    // private static readonly Regex s_vpkMatchRegex = VpkMatchRegexGen();
     private static readonly Uri s_invalidUri = new("tome:invalid");
 
     private const int SkinSuperCategory = 33295;
@@ -671,24 +671,20 @@ public partial class Downloads : Window
             }
             else
             {
-                string relativePath = Path.GetFileName(modFile.Name);
-    
                 bool pathFound = false;
                 targetPath = string.Empty;
                 for (int i = 1; i < 100; i++)
                 {
-                    targetPath = Path.Combine(addonsFolder, relativePath);
-                    string fileName = Path.GetFileName(targetPath);
-    
-                    if (s_vpkMatchRegex.IsMatch(fileName) && !File.Exists(targetPath))
+                    string fileName = $"pak{i:D2}_dir.vpk";
+                    targetPath = Path.Combine(addonsFolder, fileName);
+
+                    if (!File.Exists(targetPath))
                     {
                         pathFound = true;
                         break;
                     }
-    
-                    relativePath = $"pak{i:D2}_dir.vpk";
                 }
-    
+
                 if (!pathFound)
                 {
                     MessageBoxResult result = MessageBox.Show(this, $"You have already installed the maximum amount of mods supported by Tome. Skip?", "Maximum mods installed",

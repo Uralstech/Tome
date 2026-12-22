@@ -12,7 +12,7 @@
   </PropertyGroup>
 
   <PropertyGroup>
-	<ApplicationIcon>Icon.ico</ApplicationIcon>
+	<ApplicationIcon>Icon_Winter.ico</ApplicationIcon>
 	<Version>1.0.0-preview.2</Version>
 	<AppBuildId>1</AppBuildId>
 	  
@@ -22,14 +22,14 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Resource Include="Icon.ico" />
+    <Resource Include="Icon_Winter.ico" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
-    <PackageReference Include="SharpCompress" Version="0.50.8" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+    <PackageReference Include="SharpCompress" Version="0.50.12" />
     <PackageReference Include="ValveKeyValue" Version="0.80.0.542" />
   </ItemGroup>
 
