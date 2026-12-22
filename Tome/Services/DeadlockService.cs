@@ -58,7 +58,7 @@ public sealed class DeadlockService(FileService fileService)
         HashSet<string> unknownFiles = [];
         HashSet<string> knownFiles = [];
 
-        foreach ((UInt128 id, InstalledMod2 mod) in manifest.Mods2)
+        foreach ((UInt128 id, InstalledMod2 mod) in manifest.Mods)
         {
             foreach (InstalledModFile file in mod.Files)
             {
@@ -126,7 +126,7 @@ public sealed class DeadlockService(FileService fileService)
         using (FileStream zipToOpen = File.Create(backupZip))
         using (ZipArchive archive = new(zipToOpen, ZipArchiveMode.Create))
         {
-            foreach (string problematicFile in manifest.Mods2
+            foreach (string problematicFile in manifest.Mods
                 .Where(kvp => failures.ProblematicMods.Contains(kvp.Key))
                 .SelectMany(static kvp => kvp.Value.Files.Select(static file => file.RelativePath))
                 .Concat(failures.UnknownFiles))
@@ -144,7 +144,7 @@ public sealed class DeadlockService(FileService fileService)
             }
 
             foreach (UInt128 id in failures.ProblematicMods)
-                manifest.Mods2.Remove(id);
+                manifest.Mods.Remove(id);
         }
 
         foreach (string fileToDelete in filesToDelete)

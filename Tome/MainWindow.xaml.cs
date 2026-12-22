@@ -259,7 +259,7 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        if (_manifest.Mods2.Count > 0)
+        if (_manifest.Mods.Count > 0)
         {
             MessageBoxResult result = MessageBox.Show(this, "The mods list managed by Tome will be cleared when switching to a different Deadlock installation.",
                                                             "Clear mods list?", MessageBoxButton.YesNo);
@@ -267,7 +267,7 @@ public sealed partial class MainWindow : Window
             if (result == MessageBoxResult.No)
                 return;
 
-            _manifest.Mods2.Clear();
+            _manifest.Mods.Clear();
         }
 
         _manifest.GamePath = deadlockPath;
@@ -361,7 +361,7 @@ public sealed partial class MainWindow : Window
             .Select(kvp => new KeyValuePair<UInt128, ListedMod>(kvp.Key, kvp.Value.Mod)));
 
         List<Task<ListedMod>> tasks = [.. pending.Values.Select(static v => Task.FromResult(v))];
-        foreach ((UInt128 id, InstalledMod2 installed) in _manifest.Mods2)
+        foreach ((UInt128 id, InstalledMod2 installed) in _manifest.Mods)
         {
             if (pending.ContainsKey(id))
                 continue;
@@ -399,7 +399,7 @@ public sealed partial class MainWindow : Window
                     continue;
                 }
 
-                if (!_manifest.Mods2.TryGetValue(listing.Id, out InstalledMod2? installedMod))
+                if (!_manifest.Mods.TryGetValue(listing.Id, out InstalledMod2? installedMod))
                 {
                     tasks.Add(Task.FromResult(listing));
                     continue;

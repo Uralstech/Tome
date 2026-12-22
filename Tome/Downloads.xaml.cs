@@ -113,7 +113,7 @@ public partial class Downloads : Window
 
             foreach ((UInt128 id, ModAction action) in _requestedActions)
             {
-                _manifest.Mods2.TryGetValue(id, out InstalledMod2? installedMod);
+                _manifest.Mods.TryGetValue(id, out InstalledMod2? installedMod);
                 List<ModFile> files = [];
                 
                 FileInfo fileInfo;
@@ -411,11 +411,11 @@ public partial class Downloads : Window
                     && action.Mod is OnlineListedMod { SubmissionType: "Mod" }
                     && submission?.Category is Category category
                     && FindConflictableCategory(await GetCategoryTreeAsync(category), out int conflictableCategory)
-                    && _manifest.InstalledConflictableMods2.TryGetValue(conflictableCategory, out List<UInt128>? conflicts))
+                    && _manifest.InstalledConflictableMods.TryGetValue(conflictableCategory, out List<UInt128>? conflicts))
                 {
                     string[] conflictingModNames = [.. conflicts
                         .Where(modId => !_requestedActions.TryGetValue(modId, out ModAction? action) || action.Type is not ModActionType.Delete)
-                        .Select(modId => _manifest.Mods2[modId].Name)];
+                        .Select(modId => _manifest.Mods[modId].Name)];
 
                     if (conflictingModNames.Length > 0
                         && MessageBox.Show(this, $"'{action.Mod.Name}' may conflict with:\n- {string.Join("\n- ", conflictingModNames)}\n\n" +
@@ -467,7 +467,7 @@ public partial class Downloads : Window
                         if (results.Count == 0)
                             continue;
 
-                        _manifest.Mods2[action.Mod.Id] = new InstalledMod2
+                        _manifest.Mods[action.Mod.Id] = new InstalledMod2
                         {
                             Name = action.Mod.Name,
                             Author = action.Mod.Author,
@@ -500,7 +500,7 @@ public partial class Downloads : Window
                         if (!VerifyDeletions(action, files))
                             continue;
                 
-                        _manifest.Mods2.Remove(action.Mod.Id);
+                        _manifest.Mods.Remove(action.Mod.Id);
                 
                         foreach (ModFile file in files)
                             File.Delete(file.TargetPath!);
@@ -553,7 +553,7 @@ public partial class Downloads : Window
             if (action.Type is ModActionType.Update && !string.IsNullOrEmpty(file.TargetPath))
             {
                 string existingMd5 = CryptographyUtil.Md5File(file.TargetPath);
-                InstalledModFile existingFile = _manifest.Mods2[action.Mod.Id].Files.First(installedFile =>
+                InstalledModFile existingFile = _manifest.Mods[action.Mod.Id].Files.First(installedFile =>
                     installedFile.RelativePath == Path.GetRelativePath(addonsFolder, file.TargetPath));
 
                 if (!existingMd5.Equals(existingFile.Md5Checksum, StringComparison.InvariantCulture))
@@ -738,7 +738,7 @@ public partial class Downloads : Window
     private void RebuildConflictableCategories()
     {
         Dictionary<int, List<UInt128>> conflictableMods = [];
-        foreach ((UInt128 id, InstalledMod2 mod) in _manifest.Mods2)
+        foreach ((UInt128 id, InstalledMod2 mod) in _manifest.Mods)
         {
             if (mod.GamebananaSubmission is not { Type: "Mod", CategoryBranch.Count: > 0 }
                 || !FindConflictableCategory(mod.GamebananaSubmission.CategoryBranch, out int category))
@@ -750,7 +750,7 @@ public partial class Downloads : Window
             mods.Add(id);
         }
 
-        _manifest.InstalledConflictableMods2 = conflictableMods;
+        _manifest.InstalledConflictableMods = conflictableMods;
     }
 
     private bool FindConflictableCategory(List<int> categoryTree, out int category)
