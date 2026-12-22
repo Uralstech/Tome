@@ -42,7 +42,7 @@ public partial class AddLocalMod : Window
             new("Install as new", null)
         };
 
-        foreach ((UInt128 id, InstalledMod2 mod) in _manifest.Mods)
+        foreach ((UInt128 id, InstalledMod mod) in _manifest.Mods)
         {
             if (_pendingActions.TryGetValue(id, out ModAction? pending)
                 && pending.Type is not ModActionType.Update)
@@ -65,7 +65,7 @@ public partial class AddLocalMod : Window
         ModName.IsEnabled = ModAuthor.IsEnabled = replacing.ModId is null;
 
         if (replacing.ModId is UInt128 modId
-            && _manifest.Mods.TryGetValue(modId, out InstalledMod2? installedMod))
+            && _manifest.Mods.TryGetValue(modId, out InstalledMod? installedMod))
         {
             ModName.Text = installedMod.Name;
             ModAuthor.Text = installedMod.Author;

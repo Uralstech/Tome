@@ -58,7 +58,7 @@ public sealed class DeadlockService(FileService fileService)
         HashSet<string> unknownFiles = [];
         HashSet<string> knownFiles = [];
 
-        foreach ((UInt128 id, InstalledMod2 mod) in manifest.Mods)
+        foreach ((UInt128 id, InstalledMod mod) in manifest.Mods)
         {
             foreach (InstalledModFile file in mod.Files)
             {

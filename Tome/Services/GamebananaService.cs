@@ -129,7 +129,7 @@ public sealed class GamebananaService : IDisposable
 
     #region Search/Listings
 
-    public async Task<bool> CheckUpdateAsync(InstalledMod2 mod)
+    public async Task<bool> CheckUpdateAsync(InstalledMod mod)
     {
         if (mod.GamebananaSubmission is not GamebananaSubmission gbMetadata)
             return false;

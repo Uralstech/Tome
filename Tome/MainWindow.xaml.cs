@@ -361,7 +361,7 @@ public sealed partial class MainWindow : Window
             .Select(kvp => new KeyValuePair<UInt128, ListedMod>(kvp.Key, kvp.Value.Mod)));
 
         List<Task<ListedMod>> tasks = [.. pending.Values.Select(static v => Task.FromResult(v))];
-        foreach ((UInt128 id, InstalledMod2 installed) in _manifest.Mods)
+        foreach ((UInt128 id, InstalledMod installed) in _manifest.Mods)
         {
             if (pending.ContainsKey(id))
                 continue;
@@ -399,7 +399,7 @@ public sealed partial class MainWindow : Window
                     continue;
                 }
 
-                if (!_manifest.Mods.TryGetValue(listing.Id, out InstalledMod2? installedMod))
+                if (!_manifest.Mods.TryGetValue(listing.Id, out InstalledMod? installedMod))
                 {
                     tasks.Add(Task.FromResult(listing));
                     continue;

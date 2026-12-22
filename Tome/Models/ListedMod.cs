@@ -112,7 +112,7 @@ public sealed record OfflineListedMod : ListedMod
         Path = path;
     }
 
-    public OfflineListedMod(UInt128 id, InstalledMod2 installedMod, TomeManifest manifest)
+    public OfflineListedMod(UInt128 id, InstalledMod installedMod, TomeManifest manifest)
         : base(id, installedMod.Name, installedMod.Author, Likes: 0, IsObsolete: false, IsLocal: true)
     {
         if (installedMod.GamebananaSubmission is not null

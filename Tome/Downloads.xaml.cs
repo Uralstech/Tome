@@ -113,7 +113,7 @@ public partial class Downloads : Window
 
             foreach ((UInt128 id, ModAction action) in _requestedActions)
             {
-                _manifest.Mods.TryGetValue(id, out InstalledMod2? installedMod);
+                _manifest.Mods.TryGetValue(id, out InstalledMod? installedMod);
                 List<ModFile> files = [];
                 
                 FileInfo fileInfo;
@@ -467,7 +467,7 @@ public partial class Downloads : Window
                         if (results.Count == 0)
                             continue;
 
-                        _manifest.Mods[action.Mod.Id] = new InstalledMod2
+                        _manifest.Mods[action.Mod.Id] = new InstalledMod
                         {
                             Name = action.Mod.Name,
                             Author = action.Mod.Author,
@@ -738,7 +738,7 @@ public partial class Downloads : Window
     private void RebuildConflictableCategories()
     {
         Dictionary<int, List<UInt128>> conflictableMods = [];
-        foreach ((UInt128 id, InstalledMod2 mod) in _manifest.Mods)
+        foreach ((UInt128 id, InstalledMod mod) in _manifest.Mods)
         {
             if (mod.GamebananaSubmission is not { Type: "Mod", CategoryBranch.Count: > 0 }
                 || !FindConflictableCategory(mod.GamebananaSubmission.CategoryBranch, out int category))

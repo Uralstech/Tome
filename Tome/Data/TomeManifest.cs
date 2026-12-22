@@ -30,7 +30,7 @@ public sealed class TomeManifest
 
     /// <summary>All installed mods, keyed by an ID (can be the Gamebanana submission ID or a random value for a local mod).</summary>
     [JsonPropertyName("modsV2")]
-    public Dictionary<UInt128, InstalledMod2> Mods { get; set; } = [];
+    public Dictionary<UInt128, InstalledMod> Mods { get; set; } = [];
 
     /// <summary>Installed mods which are prone to conflicts, like skins and some model/texture replacements (key: category ID, value: mod IDs).</summary>
     [JsonPropertyName("installedConflictableModsV2")]
@@ -40,7 +40,7 @@ public sealed class TomeManifest
 }
 
 /// <summary>Entry for an installed mod.</summary>
-public sealed class InstalledMod2
+public sealed class InstalledMod
 {
     /// <summary>The user-readable name of the mod.</summary>
     [JsonPropertyName("name")]
