@@ -22,7 +22,7 @@ internal static class ApiClient
 {
     private static readonly HttpClient s_client = new()
     {
-        Timeout = TimeSpan.FromSeconds(30)
+        Timeout = TimeSpan.FromMinutes(1)
     };
 
     internal static async Task<T> GetAsync<T>(Uri path, CancellationToken token = default, bool _isRetry = false)
