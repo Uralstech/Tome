@@ -24,7 +24,8 @@ Both installers will download WebView2 if not detected otherwise.
 
 ## TODO for v1
 
-- Support mod ordering ([#1](https://github.com/Uralstech/Tome/issues/1))
+- Dark theme support? ([#2](https://github.com/Uralstech/Tome/issues/2))
+- ~~Support mod ordering ([#1](https://github.com/Uralstech/Tome/issues/1))~~ (added in v1.0.0-preview.3)
 - ~~Support mods that serve multiple archives which can both be installed (ref. [rabbit graves](https://gamebanana.com/mods/734072))~~ (added in v1.0.0-preview.2!)
 - ~~Maybe support performance config mods which override gameinfo.gi~~ (canned due to it being generally out of scope and being complicated to properly parse w/ game updates)
 
