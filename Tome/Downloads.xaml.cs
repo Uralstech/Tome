@@ -19,7 +19,6 @@ using SharpCompress.Archives;
 using SharpCompress.Common;
 using System.IO;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using Tome.Data;
@@ -57,16 +56,18 @@ public partial class Downloads : Window
 
     private readonly TomeManifest _manifest;
     private readonly ModActions _requestedActions;
+    private readonly List<UInt128> _requestedOrder;
 
     private readonly TaskCompletionSource<bool> _confirmTcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private TaskCompletionSource? _fileSelectionTcs = null;
 
-    public Downloads(ModActions actions, TomeManifest manifest)
+    public Downloads(ModActions actions, List<UInt128> order, TomeManifest manifest)
     {
         InitializeComponent();
 
         _manifest = manifest;
         _requestedActions = actions;
+        _requestedOrder = order;
         _files = App.Services.GetRequiredService<FileService>();
         _deadlock = App.Services.GetRequiredService<DeadlockService>();
         _gamebanana = App.Services.GetRequiredService<GamebananaService>();
@@ -90,6 +91,18 @@ public partial class Downloads : Window
         
         DialogResult = await ExecuteActionsAsync(actionsQueue);
         RebuildConflictableCategories();
+
+        if (DialogResult == true)
+        {
+            UpdateOrder(out bool fatal);
+
+            if (fatal)
+            {
+                Application.Current.Shutdown();
+                return;
+            }
+        }
+
         _files.SaveManifest(_manifest);
         Close();
     }
@@ -392,6 +405,8 @@ public partial class Downloads : Window
 
     #endregion
 
+    #region Downloads, Updates, Deletes
+
     private async Task<bool> ExecuteActionsAsync(Queue<(ModAction, List<ModFile>)> queue)
     {
         List<string> tempFiles = [];
@@ -673,7 +688,11 @@ public partial class Downloads : Window
             {
                 bool pathFound = false;
                 targetPath = string.Empty;
-                for (int i = 1; i < 100; i++)
+
+                int startingNumber = _manifest.Mods.Count == 0
+                    ? 1 : int.Parse(_manifest.Mods.GetAt(_manifest.Mods.Count - 1).Value.Files[^1].RelativePath[^10..^8]);
+
+                for (int i = startingNumber; i < 100; i++)
                 {
                     string fileName = $"pak{i:D2}_dir.vpk";
                     targetPath = Path.Combine(addonsFolder, fileName);
@@ -687,8 +706,9 @@ public partial class Downloads : Window
 
                 if (!pathFound)
                 {
-                    MessageBoxResult result = MessageBox.Show(this, $"You have already installed the maximum amount of mods supported by Tome. Skip?", "Maximum mods installed",
-                                                                    MessageBoxButton.OKCancel, MessageBoxImage.Error);
+                    MessageBoxResult result = MessageBox.Show(this, $"You have already installed the maximum amount of mods supported by Tome, " +
+                                                                    $"or your mod ordering prevents adding mods with higher file numbers. " +
+                                                                    $"Skip?", "Maximum mods installed", MessageBoxButton.OKCancel, MessageBoxImage.Error);
     
                     return (result == MessageBoxResult.OK, null);
                 }
@@ -774,6 +794,141 @@ public partial class Downloads : Window
 
         category = 0;
         return false;
+    }
+
+    #endregion
+
+    private void UpdateOrder(out bool fatal)
+    {
+        fatal = false;
+        if (_requestedOrder.Count == 0)
+            return;
+
+        if (_manifest.Mods.Count != _requestedOrder.Count
+            || _requestedOrder.Any(modId => !_manifest.Mods.ContainsKey(modId)))
+        {
+            MessageBox.Show(this, $"Ordering failed as the requested order list contained more or less mods than the total installed mods. " +
+                                  $"This can happen if you skip the installation of any new mods during the previous steps.", "Ordering failed",
+                                  MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+
+        if (_manifest.IsInOrder(_requestedOrder, _deadlock))
+            return;
+
+        string addonsFolder = _deadlock.GetAddonsPath(_manifest.GamePath);
+        string backupFolder = Path.Combine(addonsFolder, "TomeReorderBackup");
+
+        if (Directory.Exists(backupFolder))
+        {
+            if (MessageBox.Show(this, "A backup of your mods from a previous reordering operation was found. Delete to continue? " +
+                                      "Cancelling only cancels the reorder operation, all previous operations have already been applied.",
+                                      "Backup found", MessageBoxButton.OKCancel, MessageBoxImage.Information) == MessageBoxResult.Cancel)
+                return;
+
+            Directory.Delete(backupFolder, true);
+        }
+
+        HashSet<string> knownFiles = [.. _manifest.Mods.SelectMany(static pair => pair.Value.Files.Select(static file => file.RelativePath))];
+
+        Directory.CreateDirectory(backupFolder);
+        foreach (string file in Directory.EnumerateFiles(addonsFolder))
+        {
+            string fileName = Path.GetFileName(file);
+
+            if (knownFiles.Contains(fileName))
+                File.Move(file, Path.Combine(backupFolder, fileName));
+        }
+
+        List<string> writtenFiles = new(knownFiles.Count);
+        _files.SaveManifest(_manifest);
+
+        try
+        {
+            int mods = _manifest.Mods.Count;
+            int additionalFiles = 0;
+
+            OrderedDictionary<UInt128, InstalledMod> shallowCopy = new(_manifest.Mods);
+            _manifest.Mods.Clear();
+
+            for (int i = 0; i < mods; i++)
+            {
+                int modFileStart = i + additionalFiles + 1;
+
+                UInt128 id = _requestedOrder[i];
+                InstalledMod mod = shallowCopy[id];
+
+                int modFiles = mod.Files.Count;
+                for (int j = 0; j < modFiles; j++)
+                {
+                    int number;
+                    string fileName;
+
+                    do
+                    {
+                        number = modFileStart + j;
+                        fileName = $"pak{number:D2}_dir.vpk";
+                        if (number > 99 || !File.Exists(Path.Combine(addonsFolder, fileName)))
+                            break;
+
+                        modFileStart++;
+                        additionalFiles++;
+                    } while (true);
+
+                    if (number > 99)
+                        throw new InvalidOperationException("Could not reorder mods as some unmanaged mods are forcing Tome to assign file numbers > 99 to managed mods.");
+
+                    InstalledModFile modFile = mod.Files[j];
+                    string sourceFile = Path.Combine(backupFolder, modFile.RelativePath);
+                    string targetFile = Path.Combine(addonsFolder, fileName);
+
+                    writtenFiles.Add(targetFile);
+                    File.Copy(sourceFile, targetFile);
+                    modFile.RelativePath = fileName;
+                }
+
+                additionalFiles += modFiles - 1;
+                _manifest.Mods.Add(id, mod);
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"Something went VERY WRONG during mod reordering with the following error:\n{ex}" +
+                                  $"\n\nTome will close after you acknowledge this information.",
+                                  "EXCEPTION DURING REORDERING", MessageBoxButton.OK, MessageBoxImage.Error);
+
+            try
+            {
+                foreach (string targetFile in writtenFiles)
+                {
+                    if (File.Exists(targetFile))
+                        File.Delete(targetFile);
+                }
+
+                foreach (string sourceFile in Directory.EnumerateFiles(backupFolder))
+                {
+                    string fileName = Path.GetFileName(sourceFile);
+                    File.Copy(sourceFile, Path.Combine(addonsFolder, fileName), overwrite: true);
+                }
+
+                Directory.Delete(backupFolder, true);
+            }
+            catch (Exception ex2)
+            {
+                MessageBox.Show(this, $"Could not restore your mods to your Deadlock installation:\n{ex2}" +
+                                      $"\n\nYour mods have been saved to {backupFolder}. Tome will close after you acknowledge this information.",
+                                      "EXCEPTION DURING RESTORE", MessageBoxButton.OK, MessageBoxImage.Error);
+
+                UrlUtil.OpenFile(backupFolder);
+            }
+
+            fatal = true;
+        }
+        finally
+        {
+            if (!fatal)
+                Directory.Delete(backupFolder, true);
+        }
     }
 
     private void Cancel_Click(object sender, RoutedEventArgs e) =>

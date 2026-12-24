@@ -26,4 +26,14 @@ internal static class UrlUtil
             UseShellExecute = true
         });
     }
+
+    public static void OpenFile(string file)
+    {
+        using Process? _ = Process.Start(new ProcessStartInfo
+        {
+            FileName = "explorer.exe",
+            Arguments = $"\"{file}\"",
+            UseShellExecute = true
+        });
+    }
 }

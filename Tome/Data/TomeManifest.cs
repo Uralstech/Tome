@@ -13,7 +13,10 @@
 // limitations under the License.
 
 using GamebananaAPI.Data;
+using System.IO;
 using System.Text.Json.Serialization;
+using Tome.Models;
+using Tome.Services;
 
 namespace Tome.Data;
 
@@ -30,13 +33,77 @@ public sealed class TomeManifest
 
     /// <summary>All installed mods, keyed by an ID (can be the Gamebanana submission ID or a random value for a local mod).</summary>
     [JsonPropertyName("modsV2")]
-    public Dictionary<UInt128, InstalledMod> Mods { get; set; } = [];
+    public OrderedDictionary<UInt128, InstalledMod> Mods { get; set; } = [];
 
     /// <summary>Installed mods which are prone to conflicts, like skins and some model/texture replacements (key: category ID, value: mod IDs).</summary>
     [JsonPropertyName("installedConflictableModsV2")]
     public Dictionary<int, List<UInt128>> InstalledConflictableMods { get; set; } = [];
 
-    internal bool Migrate(int lastUpdatedBy) => false;
+    internal bool Migrate(int lastUpdatedBy)
+    {
+        if (lastUpdatedBy < 1)
+            return false;
+
+        System.Windows.MessageBox.Show("When updating from v1.0.0-preview.2, it's HIGHLY recommended to reinstall all your mods to " +
+                                       "adjust for the new mod reordering feature.", "Mod reordering notice",
+                                       System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+        return true;
+    }
+
+    public bool IsInOrder(List<UInt128> targetOrder, DeadlockService deadlock)
+    {
+        int count = targetOrder.Count;
+        if (count != Mods.Count)
+            return false;
+
+        HashSet<string> knownFiles = [.. Mods.SelectMany(static pair => pair.Value.Files.Select(static file => file.RelativePath))];
+        string addonsPath = deadlock.GetAddonsPath(GamePath);
+
+        int additionalFiles = 0;
+        bool isOrdered = true;
+
+        for (int i = 0; i < count; i++)
+        {
+            UInt128 orderModId = targetOrder[i];
+            (UInt128 installedModKey, InstalledMod installedMod) = Mods.GetAt(i);
+
+            if (installedModKey != orderModId)
+            {
+                isOrdered = false;
+                break;
+            }
+
+            int modFiles = installedMod.Files.Count;
+            for (int j = 0; j < modFiles; j++)
+            {
+                int targetModFileNumber;
+                do
+                {
+                    targetModFileNumber = i + j + additionalFiles + 1;
+                    string fileName = $"pak{targetModFileNumber:D2}_dir.vpk";
+
+                    if (knownFiles.Contains(fileName)
+                        || !File.Exists(Path.Combine(addonsPath, fileName)))
+                        break;
+
+                    additionalFiles++;
+                } while (true);
+
+                int fileIndex = int.Parse(installedMod.Files[j].RelativePath[^10..^8]);
+                if (fileIndex != targetModFileNumber)
+                {
+                    isOrdered = false;
+                    break;
+                }
+            }
+
+            additionalFiles += modFiles - 1;
+            if (!isOrdered)
+                break;
+        }
+
+        return isOrdered;
+    }
 }
 
 /// <summary>Entry for an installed mod.</summary>

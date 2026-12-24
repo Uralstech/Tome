@@ -15,11 +15,11 @@
 using GamebananaAPI.Data.Submission;
 using Microsoft.Win32;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using Tome.Data;
 using Tome.Models;
@@ -37,6 +37,13 @@ public sealed partial class MainWindow : Window
     private readonly ObservableCollection<ListedMod> _modsList = [];
 
     private readonly ModActions _pendingActions = [];
+    private readonly List<UInt128> _pendingOrder = [];
+
+    private new MainWindowContext DataContext
+    {
+        get => (MainWindowContext)base.DataContext;
+        set => base.DataContext = value;
+    }
 
     private TomeManifest _manifest = null!;
     private MenuItem _defaultFilterMenu = null!;
@@ -52,6 +59,8 @@ public sealed partial class MainWindow : Window
         _deadlock = deadlock;
         _gamebanana = gamebanana;
         ModsGrid.ItemsSource = _modsList;
+
+        DataContext = new MainWindowContext();
     }
 
     public void Show(int subId, string? subType)
@@ -82,6 +91,7 @@ public sealed partial class MainWindow : Window
 
         PatchInstall();
         VerifyManifest();
+        ResetPendingOrder();
 
         FilterChange_Click(null, null);
 
@@ -240,6 +250,13 @@ public sealed partial class MainWindow : Window
         return true;
     }
 
+    private void ResetPendingOrder()
+    {
+        _pendingOrder.Clear();
+        foreach ((UInt128 id, _) in _manifest.Mods)
+            _pendingOrder.Add(id);
+    }
+
     #endregion
 
     #region MenuBar
@@ -274,18 +291,15 @@ public sealed partial class MainWindow : Window
         _manifest.GamePath = deadlockPath;
         _files.SaveManifest(_manifest);
 
+        _pendingActions.Clear();
+        if (DataContext.CurrentIsInstalledList)
+            _modsList.Clear();
+
+        ResetPendingOrder();
         PatchInstall();
     }
 
-    private void ViewGamePath_Click(object sender, RoutedEventArgs e)
-    {
-        using Process? _ = Process.Start(new ProcessStartInfo
-        {
-            FileName = "explorer.exe",
-            Arguments = $"\"{_manifest.GamePath}\"",
-            UseShellExecute = true
-        });
-    }
+    private void ViewGamePath_Click(object sender, RoutedEventArgs e) => UrlUtil.OpenFile(_manifest.GamePath);
 
     private void FilterChange_Click(object? sender, RoutedEventArgs? e)
     {
@@ -362,32 +376,38 @@ public sealed partial class MainWindow : Window
         if (ReferenceEquals(_currentCategory, newChecked))
             return;
 
+        bool isInstalledList = ReferenceEquals(newChecked, InstalledAndPendingButton);
+        if (isInstalledList)
+            CollectionViewSource.GetDefaultView(ModsGrid.ItemsSource).SortDescriptions.Clear();
+        
+        DataContext.CurrentIsInstalledList = isInstalledList;
+
         _currentCategory?.LockOff(false);
         _currentCategory = newChecked;
     }
 
     private async Task<IEnumerable<ListedMod>> GetInstalledAndPendingSubmissionsAsync()
     {
-        Dictionary<UInt128, ListedMod> pending = new(_pendingActions
+        Dictionary <UInt128, ListedMod> pending = new(_pendingActions
             .Select(kvp => new KeyValuePair<UInt128, ListedMod>(kvp.Key, kvp.Value.Mod)));
 
-        List<Task<ListedMod>> tasks = [.. pending.Values.Select(static v => Task.FromResult(v))];
-        foreach ((UInt128 id, InstalledMod installed) in _manifest.Mods)
+        List<Task<ListedMod>> tasks = new(_manifest.Mods.Count);
+        Task<ListedMod> ProcessInstalled(UInt128 id, InstalledMod installed)
         {
-            if (pending.ContainsKey(id))
-                continue;
+            return installed.GamebananaSubmission is not GamebananaSubmission gbMetadata
+                ? Task.FromResult<ListedMod>(new OfflineListedMod(id, installed, _manifest))
+                : Task.Run(async () =>
+                {
+                    SubmissionProfile submission = await _gamebanana.GetSubmissionAsync(gbMetadata.Id, gbMetadata.Type);
+                    return (ListedMod)new OnlineListedMod(submission, gbMetadata.Type);
+                });
+        }
 
-            if (installed.GamebananaSubmission is not GamebananaSubmission gbMetadata)
-            {
-                tasks.Add(Task.FromResult<ListedMod>(new OfflineListedMod(id, installed, _manifest)));
-                continue;
-            }
-
-            tasks.Add(Task.Run(async () =>
-            {
-                SubmissionProfile submission = await _gamebanana.GetSubmissionAsync(gbMetadata.Id, gbMetadata.Type);
-                return (ListedMod)new OnlineListedMod(submission, gbMetadata.Type);
-            }));
+        foreach (UInt128 id in _pendingOrder)
+        {
+            tasks.Add(pending.Remove(id, out ListedMod? pendingMod)
+                ? Task.FromResult(pendingMod)
+                : ProcessInstalled(id, _manifest.Mods[id]));
         }
 
         return await Task.WhenAll(tasks);
@@ -470,14 +490,18 @@ public sealed partial class MainWindow : Window
 
     private void Apply_Click(object sender, RoutedEventArgs e)
     {
-        if (_pendingActions.Count == 0)
+        if (_pendingActions.Count == 0
+            && (_pendingOrder.Count == 0 || _manifest.IsInOrder(_pendingOrder, _deadlock)))
         {
             MessageBox.Show(this, "There are no pending changes to apply.", "No changes to apply",
                                   MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
-        bool? result = new Downloads(_pendingActions, _manifest)
+        List<UInt128> cleanPendingOrder = [.. _pendingOrder.Where(id =>
+            !_pendingActions.TryGetValue(id, out ModAction? pendingAction) || pendingAction.Type != ModActionType.Delete)];
+
+        bool? result = new Downloads(_pendingActions, cleanPendingOrder, _manifest)
         {
             Owner = this,
         }.ShowDialog();
@@ -485,7 +509,9 @@ public sealed partial class MainWindow : Window
         if (result != true)
             return;
 
+        ResetPendingOrder();
         _pendingActions.Clear();
+
         InstalledAndPendingButton.IsChecked = true;
         Category_Click(InstalledAndPendingButton, null);
     }
@@ -519,6 +545,9 @@ public sealed partial class MainWindow : Window
                 Update = isUpdate,
             });
 
+        if (!isUpdate)
+            _pendingOrder.Add(id);
+
         InstalledAndPendingButton.IsChecked = true;
         Category_Click(InstalledAndPendingButton, null);
     }
@@ -533,9 +562,13 @@ public sealed partial class MainWindow : Window
         ModActionType requestedActionType = mod.Install
             ? ModActionType.Install : ModActionType.Delete;
 
-        ModAction action = new (requestedActionType, mod);
+        ModAction action = new(requestedActionType, mod);
         if (_pendingActions.TryAdd(mod.Id, action))
+        {
+            if (requestedActionType is ModActionType.Install)
+                _pendingOrder.Add(mod.Id);
             return;
+        }
 
         ModActionType pendingActionType = _pendingActions[mod.Id].Type;
         if (pendingActionType is ModActionType.Update)
@@ -548,6 +581,14 @@ public sealed partial class MainWindow : Window
             || (pendingActionType is ModActionType.Delete && requestedActionType is ModActionType.Install))
         {
             _pendingActions.Remove(mod.Id);
+            if (pendingActionType is ModActionType.Install)
+            {
+                if (DataContext.CurrentIsInstalledList)
+                    _modsList.Remove(mod);
+                
+                _pendingOrder.Remove(mod.Id);
+            }
+
             return;
         }
 
@@ -592,6 +633,32 @@ public sealed partial class MainWindow : Window
         {
             _getSemaphore.Release();
         }
+    }
+
+    private void MoveInstalledModUp_Click(object sender, RoutedEventArgs e) =>
+        MoveInstalledMod(e, -1);
+
+    private void MoveInstalledModDown_Click(object sender, RoutedEventArgs e) =>
+        MoveInstalledMod(e, 1);
+
+    private void MoveInstalledMod(RoutedEventArgs e, int change)
+    {
+        if (e.Source is not Button button
+            || button.Tag is not ListedMod mod)
+            return;
+
+        int index = _modsList.IndexOf(mod);
+        if (index < 0)
+            return;
+
+        int newIndex = index + change;
+        if (newIndex < 0 || newIndex >= _modsList.Count)
+            return;
+
+        _modsList.Move(index, newIndex);
+
+        _pendingOrder.RemoveAt(index);
+        _pendingOrder.Insert(newIndex, mod.Id);
     }
 
     #endregion

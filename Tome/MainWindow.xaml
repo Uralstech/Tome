@@ -94,7 +94,7 @@ limitations under the License.
                       Style="{StaticResource DataGridStyle}"
                       ColumnHeaderStyle="{StaticResource DataGridColumnHeaderStyle}"
                       IsReadOnly="True"
-                      CanUserSortColumns="False">
+                      CanUserSortColumns="{Binding CurrentIsNotInstalledList}">
 
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Likes" Width="35" IsReadOnly="True">
@@ -148,8 +148,8 @@ limitations under the License.
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal">
-                                    <Button Content="ʌ" Width="17" IsEnabled="{Binding Install}" Tag="{Binding}" Margin="1,0,1,0"/>
-                                    <Button Content="v" Width="17" IsEnabled="{Binding Install}" Tag="{Binding}"/>
+                                    <Button Content="ʌ" Width="17" IsEnabled="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=DataContext.CurrentIsInstalledList}" Tag="{Binding}" Click="MoveInstalledModUp_Click" Margin="1,0,1,0"/>
+                                    <Button Content="v" Width="17" IsEnabled="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=DataContext.CurrentIsInstalledList}" Tag="{Binding}" Click="MoveInstalledModDown_Click"/>
                                 </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
