@@ -13,8 +13,8 @@
 
   <PropertyGroup>
 	<ApplicationIcon>Icon_Winter.ico</ApplicationIcon>
-	<Version>1.0.0-preview.3</Version>
-	<AppBuildId>2</AppBuildId>
+	<Version>1.0.0</Version>
+	<AppBuildId>3</AppBuildId>
 	  
 	<Product>Tome</Product>
 	<Copyright>Copyright 2026 URAV ADVANCED LEARNING SYSTEMS PRIVATE LIMITED</Copyright>

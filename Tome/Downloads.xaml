@@ -53,12 +53,13 @@ limitations under the License.
                     Background="{Binding Theme.Secondary}" Padding="5,2,5,5" Margin="0,0,0,5">
 
                 <StackPanel Grid.Row="0">
-                    <TextBlock x:Name="FileSelectionText" FontSize="12" Margin="0,0,0,5"/>
+                    <TextBlock x:Name="FileSelectionText" Foreground="{Binding Theme.PrimaryForeground}" FontSize="12" Margin="0,0,0,5"/>
 
                     <ItemsControl x:Name="FileSelectionButtons">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <RadioButton Content="{Binding Text}" GroupName="{Binding Group}" Tag="{Binding IsNotSelected}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                <RadioButton Content="{Binding Text}" Foreground="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=DataContext.Theme.PrimaryForeground}" GroupName="{Binding Group}"
+                                             Tag="{Binding IsNotSelected}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                              Checked="FileSelectionRadioButton_Checked" Click="FileSelectionRadioButton_Click"/>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -70,7 +71,7 @@ limitations under the License.
 
             <Border x:Name="DownloadProgressBorder" Grid.Row="2" BorderBrush="Gray" BorderThickness="1" Background="{Binding Theme.Secondary}" Padding="5,2,5,5">
                 <StackPanel Orientation="Vertical">
-                    <TextBlock x:Name="CurrentDownloadText" FontSize="12" Margin="0,0,1,5"/>
+                    <TextBlock x:Name="CurrentDownloadText" Foreground="{Binding Theme.PrimaryForeground}" FontSize="12" Margin="0,0,1,5"/>
                     <ProgressBar x:Name="DownloadProgressBar" Height="20"/>
                 </StackPanel>
             </Border>

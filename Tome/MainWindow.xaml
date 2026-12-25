@@ -41,7 +41,8 @@ limitations under the License.
             <local:TitleBar.MenuContent>
                 <Menu
                   Background="Transparent"
-                  WindowChrome.IsHitTestVisibleInChrome="True">
+                  WindowChrome.IsHitTestVisibleInChrome="True"
+                  Foreground="{Binding Theme.TitleBarForeground}">
 
                     <MenuItem Header="_File">
                         <MenuItem Header="Update Game Path" Click="UpdateGamePath_Click"/>

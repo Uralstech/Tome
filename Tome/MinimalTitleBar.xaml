@@ -28,6 +28,7 @@ limitations under the License.
 
         <TextBlock Grid.Column="0"
                    Text="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=Title}"
+                   Foreground="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=DataContext.Theme.TitleBarForeground}"
                    FontSize="12"
                    Margin="12,0,10,0"
                    VerticalAlignment="Center"/>

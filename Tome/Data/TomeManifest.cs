@@ -41,8 +41,8 @@ public sealed class TomeManifest
 
     internal bool Migrate(int lastUpdatedBy)
     {
-        if (lastUpdatedBy < 1)
-            return false;
+        if (lastUpdatedBy != 1)
+            return lastUpdatedBy > 1;
 
         System.Windows.MessageBox.Show("When updating from v1.0.0-preview.2, it's HIGHLY recommended to reinstall all your mods to " +
                                        "adjust for the new mod reordering feature.", "Mod reordering notice",

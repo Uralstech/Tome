@@ -47,6 +47,7 @@ limitations under the License.
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="RowBackground" Value="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=DataContext.Theme.Primary}"/>
             <Setter Property="AlternatingRowBackground" Value="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=DataContext.Theme.Secondary}"/>
+            <Setter Property="Foreground" Value="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=DataContext.Theme.PrimaryForeground}"/>
         </Style>
 
         <Style x:Key="DataGridColumnHeaderStyle" TargetType="DataGridColumnHeader">
@@ -54,6 +55,7 @@ limitations under the License.
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Background" Value="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=DataContext.Theme.Secondary}"/>
+            <Setter Property="Foreground" Value="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=DataContext.Theme.PrimaryForeground}"/>
             <Setter Property="BorderBrush" Value="Gray"/>
             <Setter Property="BorderThickness" Value="0.6"/>
             <Setter Property="Padding" Value="5,1,5,1"/>

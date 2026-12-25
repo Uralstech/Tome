@@ -12,17 +12,25 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+using System.Text.Json.Serialization;
 using System.Windows.Media;
 
 namespace Tome.Data;
 
 public sealed class TomeTheme
 {
+    [JsonPropertyName("titleBarHex")]
     public SolidColorBrush TitleBar { get; set; } = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFFF5"));
-    
+
+    [JsonPropertyName("titleBarForegroundHex")]
     public SolidColorBrush TitleBarForeground { get; set; } = Brushes.Black;
 
+    [JsonPropertyName("primaryHex")]
     public SolidColorBrush Primary { get; set; } = Brushes.Beige;
 
+    [JsonPropertyName("primaryForegroundHex")]
+    public SolidColorBrush PrimaryForeground { get; set; } = Brushes.Black;
+
+    [JsonPropertyName("secondaryHex")]
     public SolidColorBrush Secondary { get; set; } = Brushes.LightYellow;
 }

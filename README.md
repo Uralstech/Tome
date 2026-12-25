@@ -22,13 +22,6 @@ Recommended if you already have the runtime installed and updated, or if you wan
 Both versions require Microsoft's WebView2 to render license text from mods, but most Windows 10 and all Windows 11 computers have it built-in.
 Both installers will download WebView2 if not detected otherwise.
 
-## TODO for v1
-
-- Dark theme support? ([#2](https://github.com/Uralstech/Tome/issues/2))
-- ~~Support mod ordering ([#1](https://github.com/Uralstech/Tome/issues/1))~~ (added in v1.0.0-preview.3)
-- ~~Support mods that serve multiple archives which can both be installed (ref. [rabbit graves](https://gamebanana.com/mods/734072))~~ (added in v1.0.0-preview.2!)
-- ~~Maybe support performance config mods which override gameinfo.gi~~ (canned due to it being generally out of scope and being complicated to properly parse w/ game updates)
-
 ## Find Mods
 
 You can search mods by name or view the Featured and Top Submissions feeds from Gamebanana through their respective categories.
@@ -56,6 +49,7 @@ The same applies to the `Update` checkbox, which will only be interactable if an
 
 You can enqueue an already installed mod for deletion by unchecking `Install`.
 All installed and enqueued mods can be viewed under the `Installed & Pending` category.
+You can also change the order of installed and pending mods here using the `v` and `ʌ` buttons next to the `?` button.
 
 Tome installs VPK (Valve Pack) files. It can also process ZIP, RAR, TAR, GZip, and 7Z archives that
 contain exactly one VPK file. Non-VPK files in the archive are ignored.
@@ -65,6 +59,19 @@ archive, give it a name and (optional) author. You can optionally choose to repl
 with the local mod.
 
 Local mods are not checked for conflicts.
+
+## Theming
+
+You can edit Tome's theme by creating `theme.json` under `AppData\Local\Uralstech\Tome`, with the following format:
+```json
+{
+    "titleBarHex": "#0d0012",
+    "titleBarForegroundHex": "#9064a3",
+    "primaryHex": "#25162b",
+    "primaryForegroundHex": "#c2b7c7",
+    "secondaryHex": "#341f3d"
+}
+```
 
 ## Build Tome
 

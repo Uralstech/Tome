@@ -39,7 +39,7 @@ public sealed partial class App : Application
         Services = services.BuildServiceProvider();
 
         FileService files = Services.GetRequiredService<FileService>();
-        string themePath = Path.Combine(files.GetSaveDirectory(), "Theme.json");
+        string themePath = Path.Combine(files.GetSaveDirectory(), "theme.json");
 
         TomeTheme theme = new();
         if (File.Exists(themePath))

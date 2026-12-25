@@ -48,13 +48,13 @@ limitations under the License.
 
                 <Border Grid.Column="0" BorderBrush="Gray" BorderThickness="1" Background="{Binding Theme.Secondary}" Padding="2,2,2,2" Margin="0,0,1,0">
                     <StackPanel Orientation="Vertical">
-                        <TextBlock Text="Name"/>
+                        <TextBlock Text="Name" Foreground="{Binding Theme.PrimaryForeground}"/>
                         <TextBox x:Name="ModName"/>
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="1" BorderBrush="Gray" BorderThickness="1" Background="{Binding Theme.Secondary}" Padding="2,2,2,2">
                     <StackPanel Orientation="Vertical">
-                        <TextBlock Text="Author"/>
+                        <TextBlock Text="Author" Foreground="{Binding Theme.PrimaryForeground}"/>
                         <TextBox x:Name="ModAuthor"/>
                     </StackPanel>
                 </Border>
@@ -62,7 +62,7 @@ limitations under the License.
 
             <Border BorderBrush="Gray" BorderThickness="1" Background="{Binding Theme.Secondary}" Padding="2,2,2,2" Margin="0,0,0,5">
                 <StackPanel Orientation="Vertical">
-                    <TextBlock Text="Install options"/>
+                    <TextBlock Text="Install options" Foreground="{Binding Theme.PrimaryForeground}"/>
                     
                     <Grid Margin="0,0,0,1">
                         <Grid.ColumnDefinitions>
