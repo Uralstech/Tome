@@ -60,7 +60,7 @@ public sealed partial class MainWindow : Window
         _gamebanana = gamebanana;
         ModsGrid.ItemsSource = _modsList;
 
-        DataContext = new MainWindowContext();
+        DataContext = new MainWindowContext(App.Theme);
     }
 
     public void Show(int subId, string? subType)

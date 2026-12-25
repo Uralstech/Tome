@@ -64,6 +64,7 @@ public partial class Downloads : Window
     public Downloads(ModActions actions, List<UInt128> order, TomeManifest manifest)
     {
         InitializeComponent();
+        DataContext = new BaseWindowContext(App.Theme);
 
         _manifest = manifest;
         _requestedActions = actions;

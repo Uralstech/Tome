@@ -28,7 +28,7 @@ limitations under the License.
         WindowStartupLocation="CenterOwner"
         Height="181" Width="400"
         Loaded="Window_Loaded"
-        Title="Add Local Mod" Background="Beige" Icon="/Icon_Winter.ico">
+        Title="Add Local Mod" Background="{Binding Theme.Primary}" Icon="/Icon_Winter.ico">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="25"
                       ResizeBorderThickness="4"
@@ -46,13 +46,13 @@ limitations under the License.
                     <ColumnDefinition Width="100"/>
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="0" BorderBrush="Gray" BorderThickness="1" Background="LightYellow" Padding="2,2,2,2" Margin="0,0,1,0">
+                <Border Grid.Column="0" BorderBrush="Gray" BorderThickness="1" Background="{Binding Theme.Secondary}" Padding="2,2,2,2" Margin="0,0,1,0">
                     <StackPanel Orientation="Vertical">
                         <TextBlock Text="Name"/>
                         <TextBox x:Name="ModName"/>
                     </StackPanel>
                 </Border>
-                <Border Grid.Column="1" BorderBrush="Gray" BorderThickness="1" Background="LightYellow" Padding="2,2,2,2">
+                <Border Grid.Column="1" BorderBrush="Gray" BorderThickness="1" Background="{Binding Theme.Secondary}" Padding="2,2,2,2">
                     <StackPanel Orientation="Vertical">
                         <TextBlock Text="Author"/>
                         <TextBox x:Name="ModAuthor"/>
@@ -60,7 +60,7 @@ limitations under the License.
                 </Border>
             </Grid>
 
-            <Border BorderBrush="Gray" BorderThickness="1" Background="LightYellow" Padding="2,2,2,2" Margin="0,0,0,5">
+            <Border BorderBrush="Gray" BorderThickness="1" Background="{Binding Theme.Secondary}" Padding="2,2,2,2" Margin="0,0,0,5">
                 <StackPanel Orientation="Vertical">
                     <TextBlock Text="Install options"/>
                     

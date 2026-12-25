@@ -23,7 +23,7 @@ limitations under the License.
                TargetType="{x:Type Button}">
             <Setter Property="Width" Value="35"/>
             <Setter Property="Height" Value="30"/>
-            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="Foreground" Value="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=DataContext.Theme.TitleBarForeground}"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontSize" Value="15"/>
@@ -45,15 +45,15 @@ limitations under the License.
             <Setter Property="CanUserSortColumns" Value="True"/>
             <Setter Property="HeadersVisibility" Value="Column"/>
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="RowBackground" Value="Beige"/>
-            <Setter Property="AlternatingRowBackground" Value="LightYellow"/>
+            <Setter Property="RowBackground" Value="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=DataContext.Theme.Primary}"/>
+            <Setter Property="AlternatingRowBackground" Value="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=DataContext.Theme.Secondary}"/>
         </Style>
 
         <Style x:Key="DataGridColumnHeaderStyle" TargetType="DataGridColumnHeader">
             <Setter Property="FontSize" Value="11"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Background" Value="LightYellow"/>
+            <Setter Property="Background" Value="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=DataContext.Theme.Secondary}"/>
             <Setter Property="BorderBrush" Value="Gray"/>
             <Setter Property="BorderThickness" Value="0.6"/>
             <Setter Property="Padding" Value="5,1,5,1"/>

@@ -17,13 +17,15 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Windows.Media;
 
 namespace Tome.Data;
 
 [JsonSerializable(typeof(TomeMeta))]
 [JsonSerializable(typeof(TomeManifest))]
+[JsonSerializable(typeof(TomeTheme))]
 [JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Serialization | JsonSourceGenerationMode.Metadata,
-                             Converters = [typeof(UInt128JsonConverter)])]
+                             Converters = [typeof(UInt128JsonConverter), typeof(SolidColorBrushJsonConverter)])]
 internal sealed partial class TomeJsonContext : JsonSerializerContext;
 
 // Based on:
@@ -48,4 +50,19 @@ internal sealed class UInt128JsonConverter : JsonConverter<UInt128>
 
     public override void WriteAsPropertyName(Utf8JsonWriter writer, [DisallowNull] UInt128 value, JsonSerializerOptions options) =>
         writer.WritePropertyName(value.ToString(CultureInfo.InvariantCulture.NumberFormat));
+}
+
+internal sealed class SolidColorBrushJsonConverter : JsonConverter<SolidColorBrush>
+{
+    public override SolidColorBrush Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        string value = reader.HasValueSequence
+            ? Encoding.UTF8.GetString(reader.ValueSequence)
+            : Encoding.UTF8.GetString(reader.ValueSpan);
+
+        return new SolidColorBrush((Color)ColorConverter.ConvertFromString(value));
+    }
+
+    public override void Write(Utf8JsonWriter writer, SolidColorBrush value, JsonSerializerOptions options) =>
+        writer.WriteRawValue(value.Color.ToString(CultureInfo.InvariantCulture));
 }

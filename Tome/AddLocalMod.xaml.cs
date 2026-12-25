@@ -30,6 +30,7 @@ public partial class AddLocalMod : Window
     public AddLocalMod(TomeManifest manifest, ModActions pendingActions)
     {
         InitializeComponent();
+        DataContext = new BaseWindowContext(App.Theme);
 
         _manifest = manifest;
         _pendingActions = pendingActions;

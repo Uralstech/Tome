@@ -12,12 +12,24 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+using GamebananaAPI.Data.Submission;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using Tome.Data;
 
 namespace Tome.Models;
 
-public class MainWindowContext : INotifyPropertyChanged
+public class BaseWindowContext(TomeTheme theme)
+{
+    public TomeTheme Theme { get; set; } = theme;
+}
+
+public class ModInfoWindowContext(TomeTheme theme, SubmissionProfile submission) : BaseWindowContext(theme)
+{
+    public SubmissionProfile Mod { get; set; } = submission;
+}
+
+public class MainWindowContext(TomeTheme theme) : BaseWindowContext(theme), INotifyPropertyChanged
 {
     public bool CurrentIsInstalledList
     {

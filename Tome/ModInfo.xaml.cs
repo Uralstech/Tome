@@ -19,6 +19,7 @@ using Microsoft.Web.WebView2.Core;
 using System.Drawing;
 using System.IO;
 using System.Windows;
+using Tome.Models;
 using Tome.Services;
 
 namespace Tome;
@@ -33,7 +34,7 @@ public sealed partial class ModInfo : Window
     {
         InitializeComponent();
 
-        DataContext = profile;
+        DataContext = new ModInfoWindowContext(App.Theme, profile);
         _profile = profile;
 
         _files = App.Services.GetRequiredService<FileService>();

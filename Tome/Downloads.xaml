@@ -29,7 +29,7 @@ limitations under the License.
         MinHeight="480" MinWidth="640"
         Height="480" Width="640"
         WindowStartupLocation="CenterOwner"
-        Title="Apply Changes" Background="Beige" Icon="/Icon_Winter.ico">
+        Title="Apply Changes" Background="{Binding Theme.Primary}" Icon="/Icon_Winter.ico">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="25"
                       ResizeBorderThickness="4"
@@ -50,7 +50,7 @@ limitations under the License.
             <TextBox x:Name="LogsTextBox" Grid.Row="0" IsReadOnly="True" Margin="0,0,0,5" />
 
             <Border x:Name="FileSelectionBorder" Grid.Row="1" BorderBrush="Gray" BorderThickness="1"
-                    Background="LightYellow" Padding="5,2,5,5" Margin="0,0,0,5">
+                    Background="{Binding Theme.Secondary}" Padding="5,2,5,5" Margin="0,0,0,5">
 
                 <StackPanel Grid.Row="0">
                     <TextBlock x:Name="FileSelectionText" FontSize="12" Margin="0,0,0,5"/>
@@ -68,7 +68,7 @@ limitations under the License.
                 </StackPanel>
             </Border>
 
-            <Border x:Name="DownloadProgressBorder" Grid.Row="2" BorderBrush="Gray" BorderThickness="1" Background="LightYellow" Padding="5,2,5,5">
+            <Border x:Name="DownloadProgressBorder" Grid.Row="2" BorderBrush="Gray" BorderThickness="1" Background="{Binding Theme.Secondary}" Padding="5,2,5,5">
                 <StackPanel Orientation="Vertical">
                     <TextBlock x:Name="CurrentDownloadText" FontSize="12" Margin="0,0,1,5"/>
                     <ProgressBar x:Name="DownloadProgressBar" Height="20"/>

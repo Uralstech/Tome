@@ -20,7 +20,7 @@ limitations under the License.
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Tome"
              Height="30">
-    <Grid Background="#FFFFFFF5">
+    <Grid Background="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=DataContext.Theme.TitleBar}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>

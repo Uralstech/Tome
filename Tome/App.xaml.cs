@@ -13,7 +13,10 @@
 // limitations under the License.
 
 using Microsoft.Extensions.DependencyInjection;
+using System.IO;
+using System.Text.Json;
 using System.Windows;
+using Tome.Data;
 using Tome.Services;
 
 namespace Tome;
@@ -21,6 +24,8 @@ namespace Tome;
 public sealed partial class App : Application
 {
     public static IServiceProvider Services { get; private set; } = null!;
+
+    public static TomeTheme Theme { get; private set; } = null!;
 
     public App()
     {
@@ -32,6 +37,18 @@ public sealed partial class App : Application
         services.AddSingleton<MainWindow>();
 
         Services = services.BuildServiceProvider();
+
+        FileService files = Services.GetRequiredService<FileService>();
+        string themePath = Path.Combine(files.GetSaveDirectory(), "Theme.json");
+
+        TomeTheme theme = new();
+        if (File.Exists(themePath))
+        {
+            using FileStream stream = File.OpenRead(themePath);
+            theme = JsonSerializer.Deserialize<TomeTheme>(stream, TomeJsonContext.Default.Options) ?? theme;
+        }
+
+        Theme = theme;
     }
 
     protected override void OnStartup(StartupEventArgs e)

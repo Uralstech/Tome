@@ -30,7 +30,7 @@ limitations under the License.
         BorderBrush="Gray"
         MinHeight="480" MinWidth="640"
         Height="480" Width="640" 
-        Title="{Binding Name}" Background="Beige" Icon="/Icon_Winter.ico">
+        Title="{Binding Mod.Name}" Background="{Binding Theme.Primary}" Icon="/Icon_Winter.ico">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="25"
                       ResizeBorderThickness="4"
@@ -55,7 +55,7 @@ limitations under the License.
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <Border Grid.Row="0" Background="LightYellow" BorderBrush="Gray" BorderThickness="1" Margin="0,0,0,1" Padding="5,2,5,2">
+            <Border Grid.Row="0" Background="{Binding Theme.Secondary}" BorderBrush="Gray" BorderThickness="1" Margin="0,0,0,1" Padding="5,2,5,2">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -68,10 +68,10 @@ limitations under the License.
                         <TextBlock.Style>
                             <Style TargetType="TextBlock"
                                    BasedOn="{StaticResource EllipsisTextBlockStyle}">
-                                <Setter Property="Text" Value="{Binding Name}"/>
+                                <Setter Property="Text" Value="{Binding Mod.Name}"/>
 
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsObsolete}" Value="True">
+                                    <DataTrigger Binding="{Binding Mod.IsObsolete}" Value="True">
                                         <Setter Property="ToolTip" Value="This mod has been marked obsolete by the author."/>
                                         <Setter Property="Foreground" Value="Red"/>
                                     </DataTrigger>
@@ -80,20 +80,20 @@ limitations under the License.
                         </TextBlock.Style>
                     </TextBlock>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,8,0,0">
-                        <TextBlock Text="{Binding Author.Name, StringFormat='by {0}'}" Style="{StaticResource EllipsisTextBlockStyle}" FontSize="11" VerticalAlignment="Center" Margin="4,0,2,0" MaxWidth="100"/>
+                        <TextBlock Text="{Binding Mod.Author.Name, StringFormat='by {0}'}" Style="{StaticResource EllipsisTextBlockStyle}" FontSize="11" VerticalAlignment="Center" Margin="4,0,2,0" MaxWidth="100"/>
                         <Button Content="🔗" FontSize="4" Width="10" Height="10" VerticalAlignment="Center" Click="AuthorLink_Click"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="0,8,0,0">
                         <StackPanel.Style>
                             <Style TargetType="StackPanel">
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Studio}" Value="{x:Null}">
+                                    <DataTrigger Binding="{Binding Mod.Studio}" Value="{x:Null}">
                                         <Setter Property="Visibility" Value="Collapsed"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </StackPanel.Style>
-                        <TextBlock Text="{Binding Studio.Name, StringFormat=', studio {0}'}" Style="{StaticResource EllipsisTextBlockStyle}" FontSize="11" VerticalAlignment="Center" Margin="1,0,2,0" MaxWidth="125"/>
+                        <TextBlock Text="{Binding Mod.Studio.Name, StringFormat=', studio {0}'}" Style="{StaticResource EllipsisTextBlockStyle}" FontSize="11" VerticalAlignment="Center" Margin="1,0,2,0" MaxWidth="125"/>
                         <Button Content="🔗" FontSize="4" Width="10" Height="10" VerticalAlignment="Center" Click="StudioLink_Click"/>
                     </StackPanel>
                     <Button Grid.Column="3" Content="🔗" FontSize="11" Width="20" Height="20" Click="ProfileLink_Click"/>
@@ -101,31 +101,31 @@ limitations under the License.
             </Border>
 
             <UniformGrid Grid.Row="1" Rows="1" Margin="0,0,0,1">
-                <Border BorderBrush="Gray" BorderThickness="1" Margin="0,0,1,0" Background="LightYellow">
-                    <TextBlock Text="{Binding Added, StringFormat={}Added {0:dd/MM/yyyy HH:mm}}" FontSize="11" Padding="5,1,5,1"/>
+                <Border BorderBrush="Gray" BorderThickness="1" Margin="0,0,1,0" Background="{Binding Theme.Secondary}">
+                    <TextBlock Text="{Binding Mod.Added, StringFormat={}Added {0:dd/MM/yyyy HH:mm}}" FontSize="11" Padding="5,1,5,1"/>
                 </Border>
 
-                <Border BorderBrush="Gray" BorderThickness="1" Margin="0,0,1,0" Background="LightYellow">
-                    <TextBlock Text="{Binding Updated, TargetNullValue='Last Updated -', StringFormat={}Last Updated {0:dd/MM/yyyy HH:mm}}" FontSize="11" Padding="5,1,5,1"/>
+                <Border BorderBrush="Gray" BorderThickness="1" Margin="0,0,1,0" Background="{Binding Theme.Secondary}">
+                    <TextBlock Text="{Binding Mod.Updated, TargetNullValue='Last Updated -', StringFormat={}Last Updated {0:dd/MM/yyyy HH:mm}}" FontSize="11" Padding="5,1,5,1"/>
                 </Border>
 
-                <Border BorderBrush="Gray" BorderThickness="1" Background="LightYellow">
-                    <TextBlock Text="{Binding Modified, TargetNullValue='Last Modified -', StringFormat={}Last Modified {0:dd/MM/yyyy HH:mm}}" FontSize="11" Padding="5,1,5,1"/>
+                <Border BorderBrush="Gray" BorderThickness="1" Background="{Binding Theme.Secondary}">
+                    <TextBlock Text="{Binding Mod.Modified, TargetNullValue='Last Modified -', StringFormat={}Last Modified {0:dd/MM/yyyy HH:mm}}" FontSize="11" Padding="5,1,5,1"/>
                 </Border>
             </UniformGrid>
 
             <UniformGrid Grid.Row="2" Rows="1"  Margin="0,0,0,1">
-                <Border BorderBrush="Gray" BorderThickness="1" Margin="0,0,1,0" Background="LightYellow">
+                <Border BorderBrush="Gray" BorderThickness="1" Margin="0,0,1,0" Background="{Binding Theme.Secondary}">
                     <TextBlock FontSize="11" Padding="5,1,5,1">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Text" Value="SFW"/>
 
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding SafeForWork}" Value="{x:Static gamebanana:Visibility.Hide}">
+                                    <DataTrigger Binding="{Binding Mod.SafeForWork}" Value="{x:Static gamebanana:Visibility.Hide}">
                                         <Setter Property="Text" Value="NSFW"/>
                                     </DataTrigger>
-                                    <DataTrigger Binding="{Binding SafeForWork}" Value="{x:Static gamebanana:Visibility.Warn}">
+                                    <DataTrigger Binding="{Binding Mod.SafeForWork}" Value="{x:Static gamebanana:Visibility.Warn}">
                                         <Setter Property="Text" Value="Content Warning"/>
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -134,28 +134,28 @@ limitations under the License.
                     </TextBlock>
                 </Border>
 
-                <Border BorderBrush="Gray" BorderThickness="1" Margin="0,0,1,0" Background="LightYellow">
-                    <TextBlock Text="{Binding Subscribers, StringFormat={}{0:N0} Subscribers}" FontSize="11" Padding="5,1,5,1"/>
+                <Border BorderBrush="Gray" BorderThickness="1" Margin="0,0,1,0" Background="{Binding Theme.Secondary}">
+                    <TextBlock Text="{Binding Mod.Subscribers, StringFormat={}{0:N0} Subscribers}" FontSize="11" Padding="5,1,5,1"/>
                 </Border>
 
-                <Border BorderBrush="Gray" BorderThickness="1" Margin="0,0,1,0" Background="LightYellow">
-                    <TextBlock Text="{Binding Likes, StringFormat={}{0:N0} Likes}" FontSize="11" Padding="5,1,5,1"/>
+                <Border BorderBrush="Gray" BorderThickness="1" Margin="0,0,1,0" Background="{Binding Theme.Secondary}">
+                    <TextBlock Text="{Binding Mod.Likes, StringFormat={}{0:N0} Likes}" FontSize="11" Padding="5,1,5,1"/>
                 </Border>
 
-                <Border BorderBrush="Gray" BorderThickness="1" Margin="0,0,1,0" Background="LightYellow">
-                    <TextBlock Text="{Binding Thanks, StringFormat={}{0:N0} Thanks}" FontSize="11" Padding="5,1,5,1"/>
+                <Border BorderBrush="Gray" BorderThickness="1" Margin="0,0,1,0" Background="{Binding Theme.Secondary}">
+                    <TextBlock Text="{Binding Mod.Thanks, StringFormat={}{0:N0} Thanks}" FontSize="11" Padding="5,1,5,1"/>
                 </Border>
 
-                <Border BorderBrush="Gray" BorderThickness="1" Margin="0,0,1,0" Background="LightYellow">
-                    <TextBlock Text="{Binding Views, StringFormat={}{0:N0} Views}" FontSize="11" Padding="5,1,5,1"/>
+                <Border BorderBrush="Gray" BorderThickness="1" Margin="0,0,1,0" Background="{Binding Theme.Secondary}">
+                    <TextBlock Text="{Binding Mod.Views, StringFormat={}{0:N0} Views}" FontSize="11" Padding="5,1,5,1"/>
                 </Border>
 
-                <Border BorderBrush="Gray" BorderThickness="1" Background="LightYellow">
-                    <TextBlock Text="{Binding Downloads, StringFormat={}{0:N0} Downloads}" FontSize="11" Padding="5,1,5,1"/>
+                <Border BorderBrush="Gray" BorderThickness="1" Background="{Binding Theme.Secondary}">
+                    <TextBlock Text="{Binding Mod.Downloads, StringFormat={}{0:N0} Downloads}" FontSize="11" Padding="5,1,5,1"/>
                 </Border>
             </UniformGrid>
 
-            <Border Grid.Row="3" BorderBrush="Gray" BorderThickness="1" Background="LightYellow" Padding="5,2,5,5" Margin="0,0,0,1">
+            <Border Grid.Row="3" BorderBrush="Gray" BorderThickness="1" Background="{Binding Theme.Secondary}" Padding="5,2,5,5" Margin="0,0,0,1">
                 <StackPanel Orientation="Vertical">
                     <Grid Margin="0,0,0,3">
                         <Grid.ColumnDefinitions>
@@ -177,11 +177,11 @@ limitations under the License.
 
             <ScrollViewer Grid.Row="4" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Orientation="Vertical">
-                    <Border BorderBrush="Gray" BorderThickness="1" Background="LightYellow" Padding="5,2,5,5" Margin="0,0,0,1">
+                    <Border BorderBrush="Gray" BorderThickness="1" Background="{Binding Theme.Secondary}" Padding="5,2,5,5" Margin="0,0,0,1">
                         <Border.Style>
                             <Style TargetType="Border">
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Description}" Value="{x:Null}">
+                                    <DataTrigger Binding="{Binding Mod.Description}" Value="{x:Null}">
                                         <Setter Property="Visibility" Value="Collapsed"/>
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -190,17 +190,17 @@ limitations under the License.
                         
                         <StackPanel>
                             <TextBlock Text="Description" FontSize="12" Margin="0,0,0,3"/>
-                            <TextBox Text="{Binding Description}" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Disabled"/>
+                            <TextBox Text="{Binding Mod.Description}" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Disabled"/>
                         </StackPanel>
                     </Border>
-                    <Border BorderBrush="Gray" BorderThickness="1" Background="LightYellow" Padding="5,2,5,5" Margin="0,0,0,1">
+                    <Border BorderBrush="Gray" BorderThickness="1" Background="{Binding Theme.Secondary}" Padding="5,2,5,5" Margin="0,0,0,1">
                         <Border.Style>
                             <Style TargetType="Border">
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Credits}" Value="{x:Null}">
+                                    <DataTrigger Binding="{Binding Mod.Credits}" Value="{x:Null}">
                                         <Setter Property="Visibility" Value="Collapsed"/>
                                     </DataTrigger>
-                                    <DataTrigger Binding="{Binding Credits.Count}" Value="0">
+                                    <DataTrigger Binding="{Binding Mod.Credits.Count}" Value="0">
                                         <Setter Property="Visibility" Value="Collapsed"/>
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -209,16 +209,16 @@ limitations under the License.
 
                         <StackPanel>
                             <TextBlock Text="Credits" FontSize="12" Margin="0,0,0,3"/>
-                            <TextBox Text="{Binding Credits, Converter={StaticResource CreditsGroupsConverter}}" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Disabled"/>
+                            <TextBox Text="{Binding Mod.Credits, Converter={StaticResource CreditsGroupsConverter}}" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Disabled"/>
                         </StackPanel>
                     </Border>
-                    <Border BorderBrush="Gray" BorderThickness="1" Background="LightYellow" Padding="5,2,5,5" Margin="0,0,0,1">
+                    <Border BorderBrush="Gray" BorderThickness="1" Background="{Binding Theme.Secondary}" Padding="5,2,5,5" Margin="0,0,0,1">
                         <StackPanel>
                             <TextBlock Text="License Permissions" FontSize="12" Margin="0,0,0,3"/>
-                            <TextBox Text="{Binding LicenseChecklist, Converter={StaticResource LicensePermissionsConverter}}" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Disabled"/>
+                            <TextBox Text="{Binding Mod.LicenseChecklist, Converter={StaticResource LicensePermissionsConverter}}" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Disabled"/>
                         </StackPanel>
                     </Border>
-                    <DataGrid ItemsSource="{Binding Files}"
+                    <DataGrid ItemsSource="{Binding Mod.Files}"
                               Style="{StaticResource DataGridStyle}"
                               ColumnHeaderStyle="{StaticResource DataGridColumnHeaderStyle}"
                               IsReadOnly="True">
